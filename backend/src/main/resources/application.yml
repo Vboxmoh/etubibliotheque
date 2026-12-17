@@ -1,6 +1,8 @@
 spring:
   application:
     name: etudiant-backend
+  config:
+    import: optional:file:.env[.properties]
   jpa:
     show-sql: true
     hibernate:
@@ -10,6 +12,10 @@ spring:
     username: ${DB_USER}
     password: ${DB_PASSWORD}
     url: jdbc:mysql://${DB_HOST}:${DB_PORT}/${DB_NAME}
+
+jwt:
+  secret: ${JWT_SECRET}
+  expiration-ms: ${JWT_EXPIRATION_MS}
 
 logging:
   level:
