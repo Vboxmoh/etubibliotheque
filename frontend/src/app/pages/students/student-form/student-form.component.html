@@ -1,0 +1,68 @@
+<div class="card m-3">
+  <h5 class="card-header">
+    @if (isEditMode) { Modifier l'étudiant } @else { Ajouter un étudiant }
+  </h5>
+  <div class="card-body">
+    @if (loading) {
+      <p data-cy="student-form-loading">Chargement...</p>
+    }
+    <form [formGroup]="studentForm" (ngSubmit)="onSubmit()">
+      <div class="form-group">
+        <label for="firstName">Prénom</label>
+        <input
+          id="firstName"
+          type="text"
+          formControlName="firstName"
+          class="form-control"
+          [ngClass]="{ 'is-invalid': submitted && form['firstName'].errors }"
+          data-cy="firstName-input"
+        />
+        @if (submitted && form['firstName'].errors?.['required']) {
+          <div class="invalid-feedback">Le prénom est obligatoire</div>
+        }
+      </div>
+
+      <div class="form-group">
+        <label for="lastName">Nom</label>
+        <input
+          id="lastName"
+          type="text"
+          formControlName="lastName"
+          class="form-control"
+          [ngClass]="{ 'is-invalid': submitted && form['lastName'].errors }"
+          data-cy="lastName-input"
+        />
+        @if (submitted && form['lastName'].errors?.['required']) {
+          <div class="invalid-feedback">Le nom est obligatoire</div>
+        }
+      </div>
+
+      <div class="form-group">
+        <label for="email">Email</label>
+        <input
+          id="email"
+          type="email"
+          formControlName="email"
+          class="form-control"
+          [ngClass]="{ 'is-invalid': submitted && form['email'].errors }"
+          data-cy="email-input"
+        />
+        @if (submitted && form['email'].errors?.['required']) {
+          <div class="invalid-feedback">L'email est obligatoire</div>
+        }
+        @if (submitted && form['email'].errors?.['email']) {
+          <div class="invalid-feedback">Le format de l'email est invalide</div>
+        }
+      </div>
+
+      @if (errorMessage) {
+        <div class="alert-error" data-cy="student-form-error">{{ errorMessage }}</div>
+      }
+
+      <button type="submit" class="btn btn-primary mr-2" [disabled]="saving" data-cy="student-save">
+        @if (saving) { Enregistrement... } @else { Enregistrer }
+      </button>
+      <a routerLink="/students" class="btn btn-secondary" data-cy="student-cancel">Annuler</a>
+    </form>
+  </div>
+</div>

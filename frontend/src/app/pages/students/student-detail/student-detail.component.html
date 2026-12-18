@@ -1,0 +1,23 @@
+<div class="card m-3">
+  <h5 class="card-header">Détail de l'étudiant</h5>
+  <div class="card-body">
+    @if (loading) {
+      <p data-cy="student-loading">Chargement...</p>
+    }
+    @if (errorMessage) {
+      <div class="alert-error" data-cy="student-error">{{ errorMessage }}</div>
+    }
+    @if (student) {
+      <dl data-cy="student-detail">
+        <dt>Prénom</dt>
+        <dd data-cy="student-firstName">{{ student.firstName }}</dd>
+        <dt>Nom</dt>
+        <dd data-cy="student-lastName">{{ student.lastName }}</dd>
+        <dt>Email</dt>
+        <dd data-cy="student-email">{{ student.email }}</dd>
+      </dl>
+      <a [routerLink]="['/students', student.id, 'edit']" class="btn btn-warning mr-2" data-cy="student-edit">Modifier</a>
+    }
+    <a routerLink="/students" class="btn btn-secondary" data-cy="back-to-list">Retour à la liste</a>
+  </div>
+</div>

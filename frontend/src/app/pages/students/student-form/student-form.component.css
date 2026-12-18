@@ -1,0 +1,11 @@
+.form-group {
+  display: flex;
+  flex-direction: column;
+  margin-bottom: 12px;
+  max-width: 400px;
+}
+
+.alert-error {
+  color: #c62828;
+  margin-bottom: 12px;
+}
