@@ -35,9 +35,7 @@
       @if (errorMessage) {
         <div class="alert alert-error" data-cy="login-error">{{ errorMessage }}</div>
       }
-      @if (successMessage) {
-        <div class="alert alert-success" data-cy="login-success">{{ successMessage }}</div>
-      }
+      
 
       <div class="text-center">
         <button type="submit" class="btn btn-primary" [disabled]="loading" data-cy="login-submit">

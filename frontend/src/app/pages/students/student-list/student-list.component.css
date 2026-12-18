@@ -1,0 +1,14 @@
+.header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.header h5 {
+  margin: 0;
+}
+
+.alert-error {
+  color: #c62828;
+  margin-bottom: 12px;
+}

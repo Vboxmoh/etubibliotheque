@@ -1,12 +1,14 @@
 import { Component, DestroyRef, inject, OnInit } from '@angular/core';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { CommonModule } from '@angular/common';
+import { Router } from '@angular/router';
 import { HttpErrorResponse } from '@angular/common/http';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { MaterialModule } from '../../shared/material.module';
 import { UserService } from '../../core/service/user.service';
 import { AuthService } from '../../core/service/auth.service';
 import { LoginRequest } from '../../core/models/LoginRequest';
+import { extractErrorMessage } from '../../core/utils/http-error';
 
 @Component({
   selector: 'app-login',
@@ -19,13 +21,13 @@ export class LoginComponent implements OnInit {
   private userService = inject(UserService);
   private authService = inject(AuthService);
   private formBuilder = inject(FormBuilder);
+  private router = inject(Router);
   private destroyRef = inject(DestroyRef);
 
   loginForm: FormGroup = new FormGroup({});
   submitted = false;
   loading = false;
   errorMessage: string | null = null;
-  successMessage: string | null = null;
 
   ngOnInit(): void {
     this.loginForm = this.formBuilder.group({
@@ -41,7 +43,6 @@ export class LoginComponent implements OnInit {
   onSubmit(): void {
     this.submitted = true;
     this.errorMessage = null;
-    this.successMessage = null;
     if (this.loginForm.invalid) {
       return;
     }
@@ -58,19 +59,12 @@ export class LoginComponent implements OnInit {
         next: (response) => {
           this.authService.saveToken(response.token);
           this.loading = false;
-          this.successMessage = 'Connexion réussie';
+          this.router.navigate(['/students']);
         },
         error: (error: HttpErrorResponse) => {
           this.loading = false;
-          this.errorMessage = this.extractErrorMessage(error);
+          this.errorMessage = extractErrorMessage(error);
         }
       });
-  }
-
-  private extractErrorMessage(error: HttpErrorResponse): string {
-    if (error.status === 0 || (error.status >= 502 && error.status <= 504)) {
-      return 'Serveur injoignable';
-    }
-    return error.error?.message ?? error.error?.detail ?? 'Erreur inconnue';
   }
 }

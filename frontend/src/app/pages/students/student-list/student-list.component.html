@@ -1,0 +1,47 @@
+<div class="card m-3">
+  <div class="card-header header">
+    <h5>Étudiants</h5>
+    <div>
+      <a routerLink="/students/new" class="btn btn-primary mr-2" data-cy="student-add">Ajouter un étudiant</a>
+      <button type="button" class="btn btn-secondary" (click)="onLogout()" data-cy="logout">Déconnexion</button>
+    </div>
+  </div>
+  <div class="card-body">
+    @if (loading) {
+      <p data-cy="students-loading">Chargement...</p>
+    }
+    @if (errorMessage) {
+      <div class="alert-error" data-cy="students-error">{{ errorMessage }}</div>
+    }
+    @if (!loading) {
+      <table class="table" data-cy="students-table">
+        <thead>
+          <tr>
+            <th>Prénom</th>
+            <th>Nom</th>
+            <th>Email</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (student of students; track student.id) {
+            <tr data-cy="student-row">
+              <td>{{ student.firstName }}</td>
+              <td>{{ student.lastName }}</td>
+              <td>{{ student.email }}</td>
+              <td>
+                <a [routerLink]="['/students', student.id]" class="btn btn-sm btn-info mr-1" data-cy="student-view">Voir</a>
+                <a [routerLink]="['/students', student.id, 'edit']" class="btn btn-sm btn-warning mr-1" data-cy="student-edit">Modifier</a>
+                <button type="button" class="btn btn-sm btn-danger" (click)="onDelete(student)" data-cy="student-delete">Supprimer</button>
+              </td>
+            </tr>
+          } @empty {
+            <tr>
+              <td colspan="4" data-cy="students-empty">Aucun étudiant</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    }
+  </div>
+</div>
