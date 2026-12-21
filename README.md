@@ -123,13 +123,8 @@ La couverture E2E nécessite un code instrumenté. Le build esbuild d'Angular 19
 
 Le détail des cas testés et les choix de couverture sont dans **[docs/test-plan.md](docs/test-plan.md)**.
 
-### Captures des rapports
-
-| Back – JaCoCo (91 %) | Front – Jest (95 %) | E2E – Cypress (98 %) |
-|---|---|---|
-| ![Couverture back](docs/back-jacoco.png) | ![Couverture front](docs/front-jest.png) | ![Couverture E2E](docs/e2e-cypress.png) |
-
 ## Troubleshooting
+
 ### Exercice 1 – Développement
 
 | Symptôme | Cause | Solution |
@@ -153,4 +148,20 @@ Le détail des cas testés et les choix de couverture sont dans **[docs/test-pla
 
 | Symptôme | Cause | Solution |
 |---|---|---|
-| `UserControllerTest` : « Could not
+| `UserControllerTest` : « Could not find a valid Docker environment » (400) | Docker Engine 29 exige l'API 1.44, Testcontainers 1.20.0 utilise l'API 1.32 | Testcontainers passé en **1.21.4** |
+| MySQL ne démarre pas : « unknown variable 'innodb_log_file_size=5M' » | `mysql:latest` pointe vers MySQL 26.10, incompatible avec la configuration injectée par Testcontainers | image épinglée en **`mysql:8.4`** (LTS) |
+| Couverture Jest à 84 % dès le départ | Jest ne mesurait que les fichiers importés par les tests | `collectCoverageFrom` sur tout `src/app` (couverture réelle : 22 %) |
+| Pas de couverture possible avec Cypress | le build esbuild d'Angular 19 ne permet pas l'instrumentation | build webpack dédié avec `@angular-builders/custom-webpack` et `coverage-istanbul-loader` |
+
+**Leçon principale :** deux mises à jour externes (Docker 29, puis la nouvelle version de MySQL derrière `latest`) ont cassé les tests sans aucune modification du code. Les versions des images et des outils sont donc épinglées, pour des builds reproductibles.
+
+## Raccourcis de projet
+
+Ces choix sont acceptables pour un projet de formation, mais ne le seraient pas en production :
+
+| Dans ce projet | En production |
+|---|---|
+| `backend/.env` commité avec les identifiants de la base et `JWT_SECRET` | secrets injectés par la CI, un gestionnaire de secrets (Vault, AWS Secrets Manager) ou des Secrets Kubernetes, une clé par environnement |
+| token JWT stocké dans le `localStorage` | cookie `HttpOnly` posé par le back, illisible par le JavaScript (protection contre le vol de token par XSS) |
+| tous les endpoints Actuator exposés sans authentification | seulement `health` (et `prometheus`), derrière une protection réseau |
+| MySQL démarré par l'application via `compose.yaml` | base de données gérée séparément (RDS, StatefulSet Kubernetes) |
