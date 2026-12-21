@@ -45,7 +45,8 @@ etubibliotheque/
 │   │   └── pages/            login, register, students (liste, détail, formulaire)
 │   └── cypress/              tests E2E et configuration de la couverture
 └── docs/
-    └── test-plan.md    plan de tests et résultats
+    ├── test-plan.md    plan de tests et résultats
+    └── coverage/       captures des rapports de couverture
 ```
 
 **Parcours d'une requête authentifiée :** le guard Angular vérifie qu'un token est présent → l'intercepteur ajoute `Authorization: Bearer <token>` → le proxy de développement redirige `/api` vers le port 8080 → le filtre `JwtAuthenticationFilter` vérifie le token → controller → service → repository → MySQL.
@@ -122,6 +123,12 @@ npm run cypress:run
 La couverture E2E nécessite un code instrumenté. Le build esbuild d'Angular 19 ne le permet pas : un build webpack dédié (`build-e2e` / `serve-e2e` dans `angular.json`) instrumente le code avec Istanbul. Le build de production n'est pas modifié.
 
 Le détail des cas testés et les choix de couverture sont dans **[docs/test-plan.md](docs/test-plan.md)**.
+
+### Captures des rapports
+
+| Back – JaCoCo (91 %) | Front – Jest (95 %) | E2E – Cypress (98 %) |
+|---|---|---|
+| ![Couverture back](docs/coverage/back-jacoco.png) | ![Couverture front](docs/coverage/front-jest.png) | ![Couverture E2E](docs/coverage/e2e-cypress.png) |
 
 ## Troubleshooting
 
