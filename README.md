@@ -123,8 +123,13 @@ La couverture E2E nécessite un code instrumenté. Le build esbuild d'Angular 19
 
 Le détail des cas testés et les choix de couverture sont dans **[docs/test-plan.md](docs/test-plan.md)**.
 
-## Troubleshooting
+### Captures des rapports
 
+| Back – JaCoCo (91 %) | Front – Jest (95 %) | E2E – Cypress (98 %) |
+|---|---|---|
+| ![Couverture back](docs/back-jacoco.png) | ![Couverture front](docs/front-jest.png) | ![Couverture E2E](docs/e2e-cypress.png) |
+
+## Troubleshooting
 ### Exercice 1 – Développement
 
 | Symptôme | Cause | Solution |
