@@ -128,7 +128,7 @@ Le détail des cas testés et les choix de couverture sont dans **[docs/test-pla
 
 | Back – JaCoCo (91 %) | Front – Jest (95 %) | E2E – Cypress (98 %) |
 |---|---|---|
-| ![Couverture back](docs/coverage/back-jacoco.png) | ![Couverture front](docs/coverage/front-jest.png) | ![Couverture E2E](docs/coverage/e2e-cypress.png) |
+| ![Couverture back](docs/coverage/CaptureCoverageBackend.png) | ![Couverture front](docs/coverage/CaptureCoverageFrontend.png) | ![Couverture E2E](docs/coverage/CaptureCoverageCypress.png) |
 
 ## Troubleshooting
 
