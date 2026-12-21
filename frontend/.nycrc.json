@@ -1,0 +1,6 @@
+{
+  "report-dir": "coverage-e2e",
+  "reporter": ["html", "text-summary"],
+  "include": ["src/app/**/*.ts"],
+  "exclude": ["src/app/**/*.spec.ts", "src/app/**/*-mock.service.ts"]
+}

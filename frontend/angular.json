@@ -71,11 +71,51 @@
         },
         "extract-i18n": {
           "builder": "@angular-devkit/build-angular:extract-i18n"
+        },
+        "build-e2e": {
+          "builder": "@angular-builders/custom-webpack:browser",
+          "options": {
+            "customWebpackConfig": {
+              "path": "cypress/coverage.webpack.js"
+            },
+            "outputPath": "dist/etudiant-frontend-e2e",
+            "index": "src/index.html",
+            "main": "src/main.ts",
+            "polyfills": [
+              "zone.js"
+            ],
+            "tsConfig": "tsconfig.app.json",
+            "assets": [
+              {
+                "glob": "**/*",
+                "input": "public"
+              }
+            ],
+            "styles": [
+              "@angular/material/prebuilt-themes/azure-blue.css",
+              "src/styles.css"
+            ],
+            "scripts": [],
+            "optimization": false,
+            "sourceMap": true,
+            "buildOptimizer": false,
+            "vendorChunk": true,
+            "namedChunks": true,
+            "extractLicenses": false
+          }
+        },
+        "serve-e2e": {
+          "builder": "@angular-builders/custom-webpack:dev-server",
+          "options": {
+            "buildTarget": "etudiant-frontend:build-e2e",
+            "proxyConfig": "proxy.conf.json",
+            "port": 4200
+          }
         }
       }
     }
   },
   "cli": {
-    "analytics": "7b186b19-3f56-43fd-b3fc-1d9d8a9e2e93"
+    "analytics": false
   }
 }
