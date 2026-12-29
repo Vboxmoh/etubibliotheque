@@ -25,4 +25,27 @@ describe('Inscription', () => {
     });
     cy.url().should('include', '/login');
   });
+
+  it("affiche l'erreur du back quand le login existe déjà", () => {
+    // Le back refuse le doublon : son message est affiché et l'utilisateur reste sur l'inscription
+    cy.intercept({ method: 'POST', pathname: '/api/register' },
+      { statusCode: 400, body: { message: 'User with login john already exists' } });
+    cy.visit('/register');
+
+    cy.get('input[formControlName="firstName"]').type('John');
+    cy.get('input[formControlName="lastName"]').type('Doe');
+    cy.get('input[formControlName="login"]').type('john');
+    cy.get('input[formControlName="password"]').type('secret');
+    cy.contains('button', 'Register').click();
+
+    cy.get('[data-cy="register-error"]').should('contain', 'User with login john already exists');
+    cy.url().should('include', '/register');
+  });
+
+  it('masque le mot de passe à la saisie', () => {
+    // Le champ mot de passe est de type password
+    cy.visit('/register');
+
+    cy.get('input[formControlName="password"]').should('have.attr', 'type', 'password');
+  });
 });

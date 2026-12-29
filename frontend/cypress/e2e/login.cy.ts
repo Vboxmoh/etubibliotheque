@@ -23,7 +23,7 @@ describe('Connexion', () => {
   it("affiche l'erreur du back quand les identifiants sont faux", () => {
     // Le back refuse : son message est affiché
     cy.intercept({ method: 'POST', pathname: '/api/login' },
-      { statusCode: 400, body: { message: 'Invalid credentials' } });
+      { statusCode: 401, body: { message: 'Invalid credentials' } });
     cy.visit('/login');
 
     cy.get('[data-cy="login-input"]').type('mohamed');

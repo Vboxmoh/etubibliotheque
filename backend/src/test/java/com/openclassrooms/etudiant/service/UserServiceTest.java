@@ -8,6 +8,7 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.ArgumentCaptor;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
+import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.test.context.junit.jupiter.SpringExtension;
 
@@ -100,7 +101,7 @@ public class UserServiceTest {
     }
 
     @Test
-    public void test_login_with_wrong_password_throws_IllegalArgumentException() {
+    public void test_login_with_wrong_password_throws_BadCredentialsException() {
         // U2 - Un mauvais mot de passe est refusé et aucun token n'est généré
         // GIVEN
         User user = buildUser();
@@ -109,19 +110,19 @@ public class UserServiceTest {
         when(passwordEncoder.matches(PASSWORD, ENCODED_PASSWORD)).thenReturn(false);
 
         // THEN
-        Assertions.assertThrows(IllegalArgumentException.class,
+        Assertions.assertThrows(BadCredentialsException.class,
                 () -> userService.login(LOGIN, PASSWORD));
         verify(jwtService, never()).generateToken(any());
     }
 
     @Test
-    public void test_login_with_unknown_user_throws_IllegalArgumentException() {
+    public void test_login_with_unknown_user_throws_BadCredentialsException() {
         // U3 - Un login inconnu est refusé et aucun token n'est généré
         // GIVEN
         when(userRepository.findByLogin(LOGIN)).thenReturn(Optional.empty());
 
         // THEN
-        Assertions.assertThrows(IllegalArgumentException.class,
+        Assertions.assertThrows(BadCredentialsException.class,
                 () -> userService.login(LOGIN, PASSWORD));
         verify(jwtService, never()).generateToken(any());
     }

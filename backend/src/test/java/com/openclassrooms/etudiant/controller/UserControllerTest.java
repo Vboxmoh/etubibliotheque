@@ -149,7 +149,7 @@ public class UserControllerTest {
 
     @Test
     public void loginWithWrongPasswordIsRejected() throws Exception {
-        // I2 - Un mauvais mot de passe est refusé avec un 400
+        // I2 - Un mauvais mot de passe est refusé avec un 401
         // GIVEN
         registerExistingUser();
 
@@ -160,7 +160,20 @@ public class UserControllerTest {
                         .accept(MediaType.APPLICATION_JSON))
                 .andDo(print())
                 // THEN
-                .andExpect(MockMvcResultMatchers.status().isBadRequest());
+                .andExpect(MockMvcResultMatchers.status().isUnauthorized());
+    }
+
+    @Test
+    public void loginWithUnknownUserIsRejected() throws Exception {
+        // I4 - Un login inconnu est refusé avec un 401, comme un mauvais mot de passe
+        // WHEN
+        mockMvc.perform(MockMvcRequestBuilders.post(LOGIN_URL)
+                        .content(objectMapper.writeValueAsString(buildLoginRequest("unknown", PASSWORD)))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .accept(MediaType.APPLICATION_JSON))
+                .andDo(print())
+                // THEN
+                .andExpect(MockMvcResultMatchers.status().isUnauthorized());
     }
 
     @Test
