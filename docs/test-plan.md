@@ -2,11 +2,13 @@
 
 ## Synthèse
 
-| Niveau | Outils | Tests | Couverture de départ | Couverture finale | Objectif |
-|---|---|---|---|---|---|
-| Back – unitaires et intégration | JUnit 5, Mockito, SpringBootTest, MockMvc, Testcontainers (MySQL 8.4), JaCoCo | 39 | 34 % | **91 %** | 80 % ✅ |
-| Front – unitaires | Jest, HttpTestingController | 49 | 22 % | **95 %** | 80 % ✅ |
-| E2E | Cypress, `cy.intercept`, Istanbul | 20 | — | **98 %** | 80 % ✅ |
+| Niveau | Outils | Tests | Couverture de départ | Couverture finale (instructions) | Branches | Lignes | Objectif |
+|---|---|---|---|---|---|---|---|
+| Back – unitaires et intégration | JUnit 5, Mockito, SpringBootTest, MockMvc, Testcontainers (MySQL 8.4), JaCoCo | 40 | 34 % | **93 %** | 76 % | 92 % | 80 % ✅ |
+| Front – unitaires | Jest, HttpTestingController | 51 | 22 % | **95 %** | 100 % | 95 % | 80 % ✅ |
+| E2E | Cypress, `cy.intercept`, Istanbul | 22 | — | **99 %** | 98 % | 99 % | 80 % ✅ |
+
+Le seuil de 80 % porte sur la **couverture des instructions** (*Instructions* dans JaCoCo, *Statements* dans Istanbul). Le code généré par Lombok est exclu de la mesure back par `backend/lombok.config`.
 
 Légende : **N** = cas nominal · **E** = cas d'erreur (complément couverture)
 
@@ -16,8 +18,8 @@ Légende : **N** = cas nominal · **E** = cas d'erreur (complément couverture)
 | # | Type | Cas | Entrée | Sortie attendue |
 |---|---|---|---|---|
 | U1 | N | Login réussi | login + mot de passe corrects, `matches` = true | le token renvoyé par `JwtService` |
-| U2 | E | Mauvais mot de passe | `matches` = false | `IllegalArgumentException`, aucun token généré |
-| U3 | E | Login inconnu | `findByLogin` vide | `IllegalArgumentException`, aucun token généré |
+| U2 | E | Mauvais mot de passe | `matches` = false | `BadCredentialsException`, aucun token généré |
+| U3 | E | Login inconnu | `findByLogin` vide | `BadCredentialsException`, aucun token généré |
 
 ### JwtService (objet réel, clé de test, sans mock)
 | # | Type | Cas | Entrée | Sortie attendue |
@@ -54,8 +56,9 @@ Légende : **N** = cas nominal · **E** = cas d'erreur (complément couverture)
 | # | Type | Cas | Requête | Réponse attendue |
 |---|---|---|---|---|
 | I1 | N | Login réussi | `POST /api/login` avec un agent enregistré | 200 + champ `token` |
-| I2 | E | Mauvais mot de passe | `POST /api/login` | 400 |
+| I2 | E | Mauvais mot de passe | `POST /api/login` | 401 |
 | I3 | E | Champs vides | `POST /api/login` avec `""` | 400 |
+| I4 | E | Login inconnu | `POST /api/login` avec « unknown » | 401, même réponse qu'un mauvais mot de passe |
 
 ### StudentControllerTest (token obtenu par un vrai login avant chaque test)
 | # | Type | Cas | Requête | Réponse attendue |
@@ -91,7 +94,7 @@ Légende : **N** = cas nominal · **E** = cas d'erreur (complément couverture)
 | Fichier | Cas testés |
 |---|---|
 | `login.component.spec.ts` | formulaire vide → aucun appel et champs invalides ; succès → token enregistré et navigation vers `/students` ; identifiants faux → message du back |
-| `register.component.spec.ts` | formulaire vide → aucun appel ; succès → navigation vers `/login` ; annulation → formulaire vidé |
+| `register.component.spec.ts` | formulaire vide → aucun appel ; succès → navigation vers `/login` ; login déjà utilisé → message du back affiché, pas de navigation ; mot de passe masqué ; annulation → formulaire et message d'erreur vidés |
 | `student-list.component.spec.ts` | une ligne par étudiant ; liste vide ; erreur de chargement ; suppression confirmée ; suppression annulée ; erreur de suppression ; déconnexion |
 | `student-detail.component.spec.ts` | chargement de l'étudiant de l'URL ; erreur 404 affichée |
 | `student-form.component.spec.ts` | mode création ; formulaire vide ; email invalide ; création → fiche ; doublon refusé par le back ; mode modification pré-rempli ; `update` et non `create` en modification ; 404 en modification |
@@ -100,13 +103,14 @@ Légende : **N** = cas nominal · **E** = cas d'erreur (complément couverture)
 
 | Fichier | Scénarios |
 |---|---|
-| `register.cy.ts` | formulaire vide → champs obligatoires ; inscription → données envoyées et redirection vers `/login` |
+| `register.cy.ts` | formulaire vide → champs obligatoires ; inscription → données envoyées et redirection vers `/login` ; login déjà utilisé → message du back ; mot de passe masqué |
 | `login.cy.ts` | racine → `/login` ; formulaire vide ; identifiants faux ; back injoignable (504) ; connexion → token stocké et arrivée sur `/students` ; guard sans token |
 | `students.cy.ts` | liste avec vérification de l'en-tête `Authorization` ; liste vide ; suppression ; déconnexion ; token expiré (401) ; détail ; détail 404 ; validation du formulaire ; création ; email en doublon ; modification pré-remplie ; modification d'un étudiant inexistant |
 
 ## 5. Choix et limites
 
 - **Cas d'erreur.** L'énoncé demande de ne pas tester les cas d'erreur. Une grande partie du code étant de la gestion d'erreur (404, doublons, mauvais mot de passe, token invalide), certains cas d'erreur ont été ajoutés pour atteindre le seuil de couverture et sécuriser les corrections de l'exercice 1. Ils sont marqués **E** dans ce plan.
+- **Code généré exclu côté back.** Les getters, setters, `equals`, `hashCode` et `toString` générés par Lombok ne sont écrits par personne. `backend/lombok.config` les annote `@Generated`, ce qui les exclut du rapport JaCoCo, et bloque toute configuration Lombok extérieure au dépôt (`config.stopBubbling`) pour que la mesure soit la même sur toutes les machines.
 - **Mesure honnête de la couverture front.** Par défaut, Jest ne mesure que les fichiers importés par les tests (84 % trompeurs au départ). `collectCoverageFrom` force la mesure sur tout `src/app`, testé ou non.
 - **Couverture E2E.** Le build esbuild d'Angular 19 ne permet pas l'instrumentation. Un build webpack dédié (`build-e2e` / `serve-e2e`) instrumente le code avec Istanbul. Le build de production n'est pas modifié.
 - **Pourquoi pas 100 %.** Le code non couvert est défensif ou généré : gestionnaires d'erreurs 401/403/500 jamais déclenchés, méthodes imposées par l'interface `UserDetails`, méthode `main()`, vérifications de `null` générées par MapStruct. Tout le code métier, les controllers et la sécurité sont couverts.

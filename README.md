@@ -21,7 +21,7 @@ Application de gestion des étudiants abonnés à une bibliothèque, réalisée 
 | Partie | Technologies |
 |---|---|
 | Back-end | Java 21, Spring Boot 3.5, Spring Security, Spring Data JPA, MapStruct, Lombok, JJWT 0.12 |
-| Base de données | MySQL, lancé automatiquement dans Docker par `spring-boot-docker-compose` |
+| Base de données | MySQL 8.4, lancé automatiquement dans Docker par `spring-boot-docker-compose` |
 | Front-end | Angular 19, Angular Material, Bootstrap 4, RxJS |
 | Tests back | JUnit 5, Mockito, MockMvc, Testcontainers (MySQL 8.4), JaCoCo |
 | Tests front | Jest, Cypress, Istanbul (`@cypress/code-coverage`) |
@@ -62,7 +62,18 @@ etubibliotheque/
 
 ## Lancer l'application
 
-### 1. Back-end
+### 1. Variables d'environnement
+Le fichier `backend/.env` n'est pas versionné. Il se crée à partir du modèle `backend/.env.example` :
+```powershell
+cd backend
+Copy-Item .env.example .env
+```
+Remplacer ensuite les valeurs `change_me` par ses propres mots de passe, et `JWT_SECRET` par une clé aléatoire d'au moins 32 octets encodée en Base64, générée avec :
+```powershell
+$b = New-Object byte[] 32; [System.Security.Cryptography.RandomNumberGenerator]::Create().GetBytes($b); [Convert]::ToBase64String($b)
+```
+
+### 2. Back-end
 Docker Desktop doit être démarré.
 ```powershell
 cd backend
@@ -70,7 +81,7 @@ cd backend
 ```
 Au démarrage, Spring Boot lance le conteneur MySQL défini dans `compose.yaml`, puis l'API sur **http://localhost:8080**. La commande doit être lancée depuis `backend/`, car l'application lit le fichier `.env` dans le dossier courant.
 
-### 2. Front-end
+### 3. Front-end
 ```powershell
 cd frontend
 npm install
@@ -78,7 +89,7 @@ npm run start
 ```
 L'application est disponible sur **http://localhost:4200**. Le fichier `proxy.conf.json` redirige les appels `/api` vers le back.
 
-### 3. Premier utilisateur
+### 4. Premier utilisateur
 1. Créer un agent sur **http://localhost:4200/register**.
 2. Se connecter sur **http://localhost:4200/login**.
 3. Gérer les étudiants depuis **http://localhost:4200/students**.
@@ -87,8 +98,8 @@ L'application est disponible sur **http://localhost:4200**. Le fichier `proxy.co
 
 | Méthode | URL | Authentification | Réponse |
 |---|---|---|---|
-| `POST` | `/api/register` | non | 201 |
-| `POST` | `/api/login` | non | 200 `{ "token": "..." }` |
+| `POST` | `/api/register` | non | 201, ou 400 (champ manquant, login déjà utilisé) |
+| `POST` | `/api/login` | non | 200 `{ "token": "..." }`, 400 (champ vide) ou 401 (identifiants faux) |
 | `GET` | `/api/students` | Bearer token | 200, liste des étudiants |
 | `GET` | `/api/students/{id}` | Bearer token | 200, ou 404 |
 | `POST` | `/api/students` | Bearer token | 201, ou 400 (validation, email en doublon) |
@@ -99,11 +110,15 @@ Sans token valide, les routes `/api/students` renvoient **401**. Le token JWT es
 
 ## Tests et couverture
 
-| Niveau | Commande (depuis le dossier indiqué) | Rapport | Tests | Couverture |
-|---|---|---|---|---|
-| Back (unitaires + intégration) | `backend/` → `.\mvnw.cmd test` | `backend/target/site/jacoco/index.html` | 39 | **91 %** |
-| Front (unitaires) | `frontend/` → `npm test` | `frontend/coverage/index.html` | 49 | **95 %** |
-| E2E | voir ci-dessous | `frontend/coverage-e2e/index.html` | 20 | **98 %** |
+| Niveau | Commande (depuis le dossier indiqué) | Rapport | Tests | Instructions | Branches | Lignes |
+|---|---|---|---|---|---|---|
+| Back (unitaires + intégration) | `backend/` → `.\mvnw.cmd clean test` | `backend/target/site/jacoco/index.html` | 40 | **93 %** | 76 % | 92 % |
+| Front (unitaires) | `frontend/` → `npm test` | `frontend/coverage/index.html` | 51 | **95 %** | 100 % | 95 % |
+| E2E | voir ci-dessous | `frontend/coverage-e2e/index.html` | 22 | **99 %** | 98 % | 99 % |
+
+**Métrique retenue pour le seuil de 80 % : la couverture des instructions** (*Instructions* dans JaCoCo, *Statements* dans Istanbul). Les branches et les lignes sont données à titre d'information.
+
+Le code généré par Lombok (`@Data`, `@Builder`…) est exclu de la mesure par `backend/lombok.config` (`lombok.addLombokGeneratedAnnotation = true`) : JaCoCo ignore le code annoté `@Generated`. Ce fichier est versionné pour que la mesure soit identique sur toutes les machines.
 
 Les tests d'intégration du back démarrent un MySQL 8.4 jetable avec Testcontainers : **Docker Desktop doit être démarré**. Le back de développement n'a pas besoin de tourner.
 
@@ -126,7 +141,7 @@ Le détail des cas testés et les choix de couverture sont dans **[docs/test-pla
 
 ### Captures des rapports
 
-| Back – JaCoCo (91 %) | Front – Jest (95 %) | E2E – Cypress (98 %) |
+| Back – JaCoCo (93 %) | Front – Jest (95 %) | E2E – Cypress (99 %) |
 |---|---|---|
 | ![Couverture back](docs/coverage/CaptureCoverageBackend.png) | ![Couverture front](docs/coverage/CaptureCoverageFrontend.png) | ![Couverture E2E](docs/coverage/CaptureCoverageCypress.png) |
 
@@ -159,6 +174,18 @@ Le détail des cas testés et les choix de couverture sont dans **[docs/test-pla
 | MySQL ne démarre pas : « unknown variable 'innodb_log_file_size=5M' » | `mysql:latest` pointe vers MySQL 26.10, incompatible avec la configuration injectée par Testcontainers | image épinglée en **`mysql:8.4`** (LTS) |
 | Couverture Jest à 84 % dès le départ | Jest ne mesurait que les fichiers importés par les tests | `collectCoverageFrom` sur tout `src/app` (couverture réelle : 22 %) |
 | Pas de couverture possible avec Cypress | le build esbuild d'Angular 19 ne permet pas l'instrumentation | build webpack dédié avec `@angular-builders/custom-webpack` et `coverage-istanbul-loader` |
+| Couverture JaCoCo non reproductible d'une machine à l'autre | aucun `lombok.config` dans le dépôt : l'exclusion du code généré par Lombok dépendait de la configuration de la machine | `backend/lombok.config` versionné (`addLombokGeneratedAnnotation`, `stopBubbling`), puis `.\mvnw.cmd clean test` |
+| `./mvnw: Permission denied` sous Linux / macOS | le Maven Wrapper n'avait pas le droit d'exécution dans Git | `git update-index --chmod=+x backend/mvnw` |
+
+### Retours de la revue
+
+| Constat | Correction |
+|---|---|
+| `backend/.env` versionné avec les identifiants et `JWT_SECRET` | fichier retiré du suivi Git, ajouté au `.gitignore`, modèle `backend/.env.example` fourni, secret JWT régénéré |
+| tous les endpoints Actuator exposés sans authentification | seul `/actuator/health` est exposé et public, les autres répondent 401 |
+| `mysql:latest` dans `compose.yaml` | image épinglée en `mysql:8.4`, comme dans les tests |
+| `/api/login` répondait 400 pour des identifiants faux | `BadCredentialsException` → **401**, même réponse pour un login inconnu et un mauvais mot de passe |
+| mot de passe affiché en clair et erreurs du back invisibles à l'inscription | champ en `type="password"`, message du back affiché (ex. login déjà utilisé) |
 
 **Leçon principale :** deux mises à jour externes (Docker 29, puis la nouvelle version de MySQL derrière `latest`) ont cassé les tests sans aucune modification du code. Les versions des images et des outils sont donc épinglées, pour des builds reproductibles.
 
@@ -168,7 +195,7 @@ Ces choix sont acceptables pour un projet de formation, mais ne le seraient pas 
 
 | Dans ce projet | En production |
 |---|---|
-| `backend/.env` commité avec les identifiants de la base et `JWT_SECRET` | secrets injectés par la CI, un gestionnaire de secrets (Vault, AWS Secrets Manager) ou des Secrets Kubernetes, une clé par environnement |
+| secrets dans un fichier `backend/.env` local (non versionné) | secrets injectés par la CI, un gestionnaire de secrets (Vault, AWS Secrets Manager) ou des Secrets Kubernetes, une clé par environnement |
 | token JWT stocké dans le `localStorage` | cookie `HttpOnly` posé par le back, illisible par le JavaScript (protection contre le vol de token par XSS) |
-| tous les endpoints Actuator exposés sans authentification | seulement `health` (et `prometheus`), derrière une protection réseau |
+| `/actuator/health` public, sur le même port que l'API | `health` (et `prometheus`) sur un port de management séparé, derrière une protection réseau |
 | MySQL démarré par l'application via `compose.yaml` | base de données gérée séparément (RDS, StatefulSet Kubernetes) |
